@@ -4,7 +4,7 @@ export const BACKEND_URL = rawBackendUrl.replace(/\/+$/, "");
 
 export const buildBackendUrl = (path = "") => {
   if (!path) return BACKEND_URL || "/";
-  if (/^https?:\/\//i.test(path)) return path;
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
   const normalizedPath = path.replace(/^\/+/, "");
   return BACKEND_URL ? `${BACKEND_URL}/${normalizedPath}` : `/${normalizedPath}`;
 };

@@ -438,7 +438,9 @@ exports.handlePdfUpload = (req, res) => {
     return res.status(400).json({ message: "No PDF files uploaded." });
   }
 
-  const uploadedFileNames = req.files.map((file) => file.filename);
+  const uploadedFileNames = req.files.map(
+    (file) => file.filename || file.originalname
+  );
   // You can add further processing here (e.g. parsing PDFs)
 
   return res.status(200).json({

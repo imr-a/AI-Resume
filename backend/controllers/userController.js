@@ -5,25 +5,38 @@ const sendToken = require("../utils/jwtToken");
 const sendEmail = require("../utils/sendEmail");
 const crypto = require("crypto");
 const { ObjectId } = require("mongodb");
+const buildAvatarPayload = (file) => {
+  if (!file) {
+    return {
+      fileName: "",
+      filePath: "",
+      fileType: "",
+      fileSize: "0 Bytes",
+    };
+  }
+
+  const filePath = file.buffer
+    ? `data:${file.mimetype};base64,${file.buffer.toString("base64")}`
+    : file.path;
+
+  return {
+    fileName: file.originalname,
+    filePath,
+    fileType: file.mimetype,
+    fileSize: fileSizeFormatter(file.size, 2),
+  };
+};
+
 // Register a User
 exports.registerUser = catchAsyncErrors(async (req, res, next) => {
   const { name, email, password } = req.body;
-  // console.log(req);
-  const { originalname, path, mimetype } = req.file;
-  console.log("file name : ", originalname);
-  console.log("file path: ", path);
-  console.log("file type: ", mimetype);
+  const avatar = buildAvatarPayload(req.file);
 
   const user = await User.create({
     name,
     email,
     password,
-    avatar: {
-      fileName: originalname,
-      filePath: path,
-      fileType: mimetype,
-      fileSize: fileSizeFormatter(req.file.size, 2),
-    },
+    avatar,
   });
 
   sendToken(user, 201, res);
@@ -31,15 +44,9 @@ exports.registerUser = catchAsyncErrors(async (req, res, next) => {
 exports.updateProfile = catchAsyncErrors(async (req, res, next) => {
   var avatar = null;
   if (req.file === undefined) {
-    const user = req.user._id;
     avatar = req.user.avatar;
   } else {
-    avatar = {
-      fileName: req.file.originalname,
-      filePath: req.file.path,
-      fileType: req.file.mimetype,
-      fileSize: fileSizeFormatter(req.file.size, 2),
-    };
+    avatar = buildAvatarPayload(req.file);
   }
   const newUserData = {
     name: req.body.name,

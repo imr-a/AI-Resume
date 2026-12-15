@@ -1,7 +1,7 @@
 "use strict";
 const multer = require("multer");
 
-const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, "uploads");
   },
@@ -12,11 +12,15 @@ const storage = multer.diskStorage({
     );
   },
 });
+
+const storage = process.env.VERCEL ? multer.memoryStorage() : diskStorage;
+
 const filefilter = (req, file, cb) => {
   if (
     file.mimetype === "image/png" ||
     file.mimetype === "image/jpg" ||
     file.mimetype === "image/jpeg" ||
+    file.mimetype === "image/webp" ||
     file.mimetype === "application/pdf"
   ) {
     cb(null, true);
@@ -25,6 +29,10 @@ const filefilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({ storage: storage, fileFilter: filefilter });
+const upload = multer({
+  storage: storage,
+  fileFilter: filefilter,
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
 
 module.exports = { upload };

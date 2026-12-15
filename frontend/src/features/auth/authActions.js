@@ -35,27 +35,29 @@ export const userLogin = createAsyncThunk(
 export const registerUser = createAsyncThunk(
   "user/register",
   async ({ name, email, password, file }, { rejectWithValue }) => {
-    console.log(file);
     try {
-      const config = {
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("email", email);
+      formData.append("password", password);
+      if (file) {
+        formData.append("file", file);
+      }
+
+      const { data } = await axios.post(`/api/v1/register`, formData, {
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "multipart/form-data",
         },
-      };
-      const { data } = await axios.post(
-        `/api/v1/register`,
-        { name, email, password, file },
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-        { withCredentials: true },
-        config
-      );
+        withCredentials: true,
+      });
 
       return data;
     } catch (error) {
+      if (error.response?.status === 413) {
+        return rejectWithValue(
+          "Profile photo is too large (max 4 MB). Please choose a smaller image."
+        );
+      }
       if (error.response && error.response.data.message) {
         return rejectWithValue(error.response.data.message);
       } else {

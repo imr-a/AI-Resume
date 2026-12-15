@@ -37,6 +37,67 @@ const ONBOARDING_POINTS = [
   },
 ];
 
+const MAX_IMAGE_DIMENSION = 512;
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+const compressAvatarImage = (file) =>
+  new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        const scale = Math.min(
+          1,
+          MAX_IMAGE_DIMENSION / Math.max(img.width, img.height)
+        );
+        const targetWidth = Math.max(1, Math.round(img.width * scale));
+        const targetHeight = Math.max(1, Math.round(img.height * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const baseName = file.name.replace(/\.[^.]+$/, "") || "avatar";
+            resolve(
+              new File([blob], `${baseName}.jpg`, {
+                type: "image/jpeg",
+                lastModified: Date.now(),
+              })
+            );
+          },
+          "image/jpeg",
+          0.82
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+
 const RegisterScreen = () => {
   const [customError, setCustomError] = useState(null);
   const [singleFile, setSingleFile] = useState(null);
@@ -70,14 +131,23 @@ const RegisterScreen = () => {
     };
   }, [previewUrl]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileChange = async (e) => {
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
+
+    const processedFile = await compressAvatarImage(rawFile);
+    if (processedFile.size > MAX_UPLOAD_BYTES) {
+      setFileError(
+        "Profile photo exceeds 4 MB even after compression. Please pick a smaller image."
+      );
+      return;
+    }
+
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
-    setSingleFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setSingleFile(processedFile);
+    setPreviewUrl(URL.createObjectURL(processedFile));
     setFileError(null);
   };
 
