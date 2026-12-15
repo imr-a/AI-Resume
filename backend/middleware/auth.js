@@ -1,7 +1,9 @@
 const ErrorHander = require("../utils/errorhander");
 const catchAsyncErrors = require("./catchAsyncErrors");
 const jwt = require("jsonwebtoken");
-const User = require("../models/userModel");
+const userModelImport = require("../models/userModel");
+const resolveModel = require("../utils/resolveModel");
+const User = resolveModel(userModelImport, "Userauth");
 
 exports.isAuthenticatedUser = catchAsyncErrors(async (req, res, next) => {
   const { token } = req.cookies;

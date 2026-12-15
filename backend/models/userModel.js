@@ -229,4 +229,7 @@ userSchema.methods.getResetPasswordToken = function () {
   return resetToken;
 };
 
-module.exports = mongoose.model("Userauth", userSchema);
+const Userauth =
+  mongoose.models.Userauth || mongoose.model("Userauth", userSchema);
+
+module.exports = Userauth;

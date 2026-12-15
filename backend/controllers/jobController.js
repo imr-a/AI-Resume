@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const JobApplicationForm = require("../models/jobForms");
-const Userauth = require("../models/userModel.js");
+const userModelImport = require("../models/userModel.js");
+const resolveModel = require("../utils/resolveModel");
+const Userauth = resolveModel(userModelImport, "Userauth");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors.js");
 const { compare } = require("bcryptjs");
 const fetchJobsBySkills = require("../graph_database/fetch_jobs.js");

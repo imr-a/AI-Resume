@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
-const User = require("../models/userModel");
+const userModelImport = require("../models/userModel");
+const resolveModel = require("../utils/resolveModel");
+const User = resolveModel(userModelImport, "Userauth");
 const { uploadToS3, getFile, deleteFile } = require("../utils/fileupload");
 const createUserSkillRelation = require("../graph_database/create_user_skill.js");
 exports.addEducation = async (req, res) => {
