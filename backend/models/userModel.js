@@ -35,6 +35,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Please Enter Your Email"],
       unique: true,
+      trim: true,
+      lowercase: true,
       validate: [validator.isEmail, "Please Enter a valid Email"],
     },
     password: {
@@ -53,19 +55,19 @@ const userSchema = new mongoose.Schema(
     avatar: {
       fileName: {
         type: String,
-        required: true,
+        default: "",
       },
       filePath: {
         type: String,
-        required: true,
+        default: "",
       },
       fileType: {
         type: String,
-        required: true,
+        default: "",
       },
       fileSize: {
         type: String,
-        required: true,
+        default: "0 Bytes",
       },
     },
     role: {
@@ -186,9 +188,9 @@ const userSchema = new mongoose.Schema(
 );
 const MAX_RECOMMENDATIONS = 10;
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   if (!this.isModified("password")) {
-    next();
+    return;
   }
   this.password = await bcrypt.hash(this.password, 10);
 });

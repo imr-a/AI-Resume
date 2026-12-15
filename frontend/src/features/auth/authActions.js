@@ -1,23 +1,15 @@
 import axios from "axios";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { useDispatch } from "react-redux";
 import { BACKEND_URL } from "../../config/backend";
 axios.defaults.baseURL = BACKEND_URL;
 export const userLogin = createAsyncThunk(
   "user/login",
   async ({ email, password }, { rejectWithValue }) => {
     try {
-      const config = {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      };
-
       const { data } = await axios.post(
         `/api/v1/login`,
-        { email, password },
-        { withCredentials: true },
-        config
+        { email: email.trim().toLowerCase(), password },
+        { headers: { "Content-Type": "application/json" }, withCredentials: true }
       );
 
       return data;
@@ -38,16 +30,13 @@ export const registerUser = createAsyncThunk(
     try {
       const formData = new FormData();
       formData.append("name", name);
-      formData.append("email", email);
+      formData.append("email", email.trim().toLowerCase());
       formData.append("password", password);
       if (file) {
         formData.append("file", file);
       }
 
       const { data } = await axios.post(`/api/v1/register`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
         withCredentials: true,
       });
 

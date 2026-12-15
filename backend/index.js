@@ -9,7 +9,8 @@ const { ApolloServer } = require("@apollo/server");
 const { expressMiddleware } = require("@apollo/server/express4");
 const errorMiddleware = require("./middleware/error");
 const dotenv = require("dotenv");
-require("dotenv").config({ path: "./secret.env" });
+require("dotenv").config({ path: path.join(__dirname, "secret.env") });
+const mongoose = require("mongoose");
 const connectDatabase = require("./database/database");
 const { redisConnection } = require("./socketHandlers/pubSub");
 const User = require("./models/userModel");
@@ -58,12 +59,14 @@ app.get("/", (req, res) => {
   res.send("Recruitify Api is working fine");
 });
 app.get("/api/health", (req, res) => {
-  res.status(200).json({ status: "ok" });
+  res.status(200).json({
+    status: "ok",
+    database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
 });
 
-app.use("/api", async (req, res, next) => {
-  await connectDatabase();
-  next();
+app.use("/api", (req, res, next) => {
+  connectDatabase().then(() => next()).catch(next);
 });
 const user = require("./routes/userRoute");
 const group = require("./routes/groupRoutes");
@@ -84,7 +87,9 @@ app.use("/api/skills", skills);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Connecting to the database
-connectDatabase();
+connectDatabase().catch((error) => {
+  console.error("MongoDB startup connection failed:", error.message);
+});
 if (!process.env.VERCEL) {
   redisConnection();
 }

@@ -68,7 +68,7 @@ const authSlice = createSlice({
       state.loading = false;
       state.userInfo = payload;
       state.isAuthenticated = true;
-      localStorage.setItem("userInfo", payload);
+      localStorage.setItem("userInfo", JSON.stringify(payload));
       // registration successful
     },
     [registerUser.rejected]: (state, { payload }) => {

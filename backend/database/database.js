@@ -1,5 +1,5 @@
-// require("dotenv").config();
-require("dotenv").config({ path: "../secret.env" });
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../secret.env") });
 const mongoose = require("mongoose");
 let connectionPromise = null;
 
@@ -12,15 +12,16 @@ const connectDatabase = async () => {
     return connectionPromise;
   }
 
-  const dbUri =
-    process.env.DB_URI ||
-    "mongodb+srv://Priyam:Pkpriyam%4069@cluster0.ukqohp4.mongodb.net/?retryWrites=true&w=majority";
+  const dbUri = process.env.DB_URI;
+  if (!dbUri) {
+    const error = new Error("DB_URI is not configured. Set it in backend/secret.env.");
+    error.statusCode = 503;
+    throw error;
+  }
 
   connectionPromise = mongoose
     .connect(dbUri, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 5000,
     })
     .then((data) => {
       console.log(`Mongodb connected with server: ${data.connection.host}`);
@@ -28,7 +29,9 @@ const connectDatabase = async () => {
     })
     .catch((err) => {
       connectionPromise = null;
-      console.log("The error is: - " + err);
+      const error = new Error(`MongoDB connection failed: ${err.message}`);
+      error.statusCode = 503;
+      throw error;
     });
 
   return connectionPromise;

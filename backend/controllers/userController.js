@@ -1,8 +1,6 @@
 const ErrorHander = require("../utils/errorhander");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
-const userModelImport = require("../models/userModel");
-const resolveModel = require("../utils/resolveModel");
-const User = resolveModel(() => require("../models/userModel"), "Userauth");
+const User = require("../models/userModel");
 const sendToken = require("../utils/jwtToken");
 const sendEmail = require("../utils/sendEmail");
 const crypto = require("crypto");
@@ -31,8 +29,22 @@ const buildAvatarPayload = (file) => {
 
 // Register a User
 exports.registerUser = catchAsyncErrors(async (req, res, next) => {
-  const { name, email, password } = req.body;
+  const name = (req.body.name || req.body.fullName)?.trim();
+  const email = req.body.email?.trim().toLowerCase();
+  const { password } = req.body;
   const avatar = buildAvatarPayload(req.file);
+
+  if (!name || !email || !password) {
+    return next(new ErrorHander("Name, email, and password are required", 400));
+  }
+
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    return res.status(400).json({
+      success: false,
+      message: "User already exists",
+    });
+  }
 
   const user = await User.create({
     name,
@@ -67,7 +79,8 @@ exports.updateProfile = catchAsyncErrors(async (req, res, next) => {
 });
 // Login User
 exports.loginUser = catchAsyncErrors(async (req, res, next) => {
-  const { email, password } = req.body;
+  const email = req.body.email?.trim().toLowerCase();
+  const { password } = req.body;
 
   // checking if user has given password and email both
 

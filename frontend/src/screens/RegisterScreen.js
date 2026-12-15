@@ -256,6 +256,8 @@ const RegisterScreen = () => {
                   className={styles.formInput}
                   {...register("name", {
                     required: "Full name is required",
+                    minLength: { value: 4, message: "Use at least 4 characters" },
+                    maxLength: { value: 30, message: "Use no more than 30 characters" },
                   })}
                 />
               </div>
@@ -313,13 +315,13 @@ const RegisterScreen = () => {
                     type={showPassword ? "text" : "password"}
                     id="password"
                     autoComplete="new-password"
-                    placeholder="Min. 6 characters"
+                    placeholder="Min. 8 characters"
                     className={styles.formInput}
                     {...register("password", {
                       required: "Password is required",
                       minLength: {
-                        value: 6,
-                        message: "At least 6 characters",
+                        value: 8,
+                        message: "At least 8 characters",
                       },
                     })}
                   />
