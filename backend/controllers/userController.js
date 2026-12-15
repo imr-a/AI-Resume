@@ -2,7 +2,7 @@ const ErrorHander = require("../utils/errorhander");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const userModelImport = require("../models/userModel");
 const resolveModel = require("../utils/resolveModel");
-const User = resolveModel(userModelImport, "Userauth");
+const User = resolveModel(() => require("../models/userModel"), "Userauth");
 const sendToken = require("../utils/jwtToken");
 const sendEmail = require("../utils/sendEmail");
 const crypto = require("crypto");

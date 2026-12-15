@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Post = require("../models/posts.js");
 const userModelImport = require("../models/userModel.js");
 const resolveModel = require("../utils/resolveModel");
-const Userauth = resolveModel(userModelImport, "Userauth");
+const Userauth = resolveModel(() => require("../models/userModel.js"), "Userauth");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors.js");
 exports.createPost = catchAsyncErrors(async (req, res) => {
   try {
