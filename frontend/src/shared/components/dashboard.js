@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { fetchAllJobForms } from "../../store/slices/JobSlices";
 import AllPost from "./AllPosts";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import { buildBackendUrl } from "../../config/backend";
 
 const AllJobForms = () => {
   const dispatch = useDispatch();
@@ -116,7 +117,7 @@ const DashBoard = () => {
       <div className={styles.container}>
         <div className={styles.leftColumn}>
           <img
-            src={`${process.env.REACT_APP_BACKEND_URL}/${userInfo.user.avatar.filePath}`}
+            src={buildBackendUrl(userInfo.user.avatar.filePath)}
             onError={(e) => {
               // Handle image load failure by switching to fallback avatar or user initials
               e.target.onerror = null; // Prevent infinite loop if fallback fails

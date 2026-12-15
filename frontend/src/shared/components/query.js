@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import styles from "../../styles/query.module.css";
+import { buildBackendUrl } from "../../config/backend";
 
 function Query({ boolian, chat }) {
   const [inputValue, setInputValue] = useState("");
@@ -41,7 +42,7 @@ function Query({ boolian, chat }) {
       setIsLoading(true);
       const currentValue = inputValue;
       setInputValue("");
-      fetch("http://localhost:4000/api/jobs/CreateByAi/chat", {
+      fetch(buildBackendUrl("/api/jobs/CreateByAi/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: currentValue }),

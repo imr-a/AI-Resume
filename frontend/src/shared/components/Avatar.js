@@ -1,6 +1,7 @@
 import React from "react";
 import { styled } from "@mui/system";
 import { useSelector } from "react-redux";
+import { buildBackendUrl } from "../../config/backend";
 
 // Styled components for the avatar container and image
 const AvatarPreview = styled("div")({
@@ -33,7 +34,7 @@ const Avatar = ({onClick}) => {
 
   // Derive avatar source URL
   const avatarSrc = userInfo?.user?.avatar?.filePath
-    ? `${process.env.REACT_APP_BACKEND_URL}/${userInfo.user.avatar.filePath}`
+    ? buildBackendUrl(userInfo.user.avatar.filePath)
     : "https://plus.unsplash.com/premium_vector-1721131162397-943dc390c744?q=80&w=1800&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
 
   // Extract user's initials from the name for fallback content (if available)

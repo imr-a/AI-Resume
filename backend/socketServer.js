@@ -16,13 +16,26 @@ const roomRejectHandler = require("./socketHandlers/roomRejectHandler");
 const registerSocketServer = (server) => {
   let url;
 
+  const allowedSocketOrigins = [
+    "http://localhost:3000",
+    "https://recruitingwebsite.online",
+    "https://www.recruitingwebsite.online",
+    process.env.CLIENT_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  ].filter(Boolean);
+
   const io = require("socket.io")(server, {
     cors: {
-      origin: [
-        "http://localhost:3000",
-        "https://recruitingwebsite.online",
-        "https://www.recruitingwebsite.online",
-      ],
+      origin: (origin, callback) => {
+        if (
+          !origin ||
+          allowedSocketOrigins.includes(origin) ||
+          origin.endsWith(".vercel.app")
+        ) {
+          return callback(null, true);
+        }
+        return callback(new Error("Not allowed by Socket CORS"));
+      },
       credentials: true,
       methods: ["GET", "POST"],
     },

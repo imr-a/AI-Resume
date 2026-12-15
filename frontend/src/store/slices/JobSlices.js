@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { openAlertMessage } from "../actions/alertActions";
-axios.defaults.baseURL = process.env.REACT_APP_BACKEND_URL;
+import { BACKEND_URL } from "../../config/backend";
+axios.defaults.baseURL = BACKEND_URL;
 const config = {
   headers: {
     "content-type": "application/json",

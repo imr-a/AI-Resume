@@ -106,13 +106,12 @@ exports.forgotPassword = catchAsyncErrors(async (req, res, next) => {
   const resetToken = user.getResetPasswordToken();
 
   await user.save({ validateBeforeSave: false });
-  let url;
-  if (process.env.NODE_ENV !== "PRODUCTION") {
-    url = `${process.env.CLIENT_URL}/resetpassword/${resetToken}`;
-  } else {
-    url = `${req.protocol}://localhost:3000/resetpassword/${resetToken}`;
-  }
-  const resetPasswordUrl = url;
+  const baseClientUrl =
+    process.env.CLIENT_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+    (req.get("host") ? `${req.protocol}://${req.get("host")}` : null) ||
+    "http://localhost:3000";
+  const resetPasswordUrl = `${baseClientUrl.replace(/\/+$/, "")}/resetpassword/${resetToken}`;
   // console.log(resetPasswordUrl);
   const text = `Your password reset token is :- \n\n ${resetPasswordUrl} \n\nIf you have not requested this email then, please ignore it.`;
   // console.log(user.email);

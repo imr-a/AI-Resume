@@ -403,8 +403,9 @@ exports.shortlist = catchAsyncErrors(async (req, res) => {
     };
 
     // Send the data to Flask API
+    const flaskBaseUrl = process.env.FLASK_API_URL || "http://127.0.0.1:5000";
     const flaskResponse = await axios.post(
-      "http://127.0.0.1:5000/process_s3",
+      new URL("/process_s3", flaskBaseUrl).toString(),
       requestData
     );
     if (flaskResponse.status !== 200) {

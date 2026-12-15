@@ -1,5 +1,6 @@
 import axios from "axios";
-axios.defaults.baseURL = process.env.REACT_APP_BACKEND_URL;
+import { BACKEND_URL } from "./config/backend";
+axios.defaults.baseURL = BACKEND_URL;
 // import { logout } from "./shared/utils/auth";
 
 // const apiClient = axios.create({
@@ -49,7 +50,7 @@ axios.defaults.baseURL = process.env.REACT_APP_BACKEND_URL;
 
 // secure routes
 
-const base_url = process.env.REACT_APP_BACKEND_URL;
+const base_url = BACKEND_URL;
 export const sendFriendInvitation = async (data) => {
   try {
     const config = {

@@ -1,7 +1,8 @@
 import axios from "axios";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { useDispatch } from "react-redux";
-axios.defaults.baseURL = process.env.REACT_APP_BACKEND_URL;
+import { BACKEND_URL } from "../../config/backend";
+axios.defaults.baseURL = BACKEND_URL;
 export const userLogin = createAsyncThunk(
   "user/login",
   async ({ email, password }, { rejectWithValue }) => {

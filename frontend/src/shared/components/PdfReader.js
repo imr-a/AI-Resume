@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import styles from "../../styles/PdfReader.module.css";
+import { buildBackendUrl } from "../../config/backend";
 
 const truncateText = (text, maxLength) => {
   return text.length > maxLength
@@ -36,7 +37,7 @@ function PdfReader({ pdfprocessed }) {
       formData.append("pdf", file);
     });
 
-    fetch("http://localhost:4000/api/jobs/CreateByAi/upload", {
+    fetch(buildBackendUrl("/api/jobs/CreateByAi/upload"), {
       method: "POST",
       body: formData,
       credentials: "include",

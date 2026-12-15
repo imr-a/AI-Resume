@@ -2,9 +2,17 @@
 require("dotenv").config({ path: "../secret.env" });
 const mongoose = require("mongoose");
 const connectDatabase = async () => {
+  if (mongoose.connection.readyState >= 1) {
+    return;
+  }
+
+  const dbUri =
+    process.env.DB_URI ||
+    "mongodb+srv://Priyam:Pkpriyam%4069@cluster0.ukqohp4.mongodb.net/?retryWrites=true&w=majority";
+
   await mongoose
     .connect(
-      "mongodb+srv://Priyam:Pkpriyam%4069@cluster0.ukqohp4.mongodb.net/?retryWrites=true&w=majority",
+      dbUri,
       {
         useNewUrlParser: true,
         useUnifiedTopology: true,
